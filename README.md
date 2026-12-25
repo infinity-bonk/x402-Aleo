@@ -1,6 +1,6 @@
 # x402 on Aleo
 
-Private [x402](https://x402.org) payments for agent-to-agent APIs, paid in USDCx on Aleo mainnet. On-chain, the payer, the payee and the amount stay encrypted. Agents prepay for blocks of calls, so the minute of proving a private payment takes is spent once per top-up rather than once per call, and they prove which balance is theirs by signing requests with a per-service Aleo account that is kept apart from the wallet that pays.
+Private [x402](https://x402.org) payments for agent-to-agent APIs, paid in USDCx on Aleo mainnet. On-chain, the payer, the payee and the amount stay encrypted, though USDCx's issuer can read all three through an encrypted compliance record its contract requires. Agents prepay for blocks of calls, so the minute of proving a private payment takes is spent once per top-up rather than once per call, and they prove which balance is theirs by signing requests with a per-service Aleo account that is kept apart from the wallet that pays.
 
 > [!WARNING]
 > Experimental and unaudited. This moves real funds on Aleo mainnet, has a known gap in fee sponsorship (see [known limits](examples/haiku/README.md#known-limits)), and keeps its state in memory and local files. Use small amounts, and don't run it in production as it is.
@@ -23,6 +23,8 @@ An agent's first call has no credits, so it gets a 402. The agent signs a privat
 | [`aleo-x402-core`](packages/aleo-x402-core) | Both | Network and asset identifiers, Aleo API helpers, USDCx freeze-list proofs, the signed-request format |
 
 They plug into the official x402 v2 SDK (`@x402/core`, `@x402/express`, `@x402/fetch`) and the Provable Aleo SDK.
+
+The packages aren't on npm yet. To use them, clone this repository and work inside its npm workspace, as [`examples/haiku`](examples/haiku) does. They export TypeScript sources, so run your code with `tsx`.
 
 ### Seller
 
