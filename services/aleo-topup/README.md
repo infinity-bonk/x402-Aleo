@@ -28,10 +28,12 @@ It must be reachable **only from your app**, not from the internet. From the rep
 
 ```sh
 docker build -f services/aleo-topup/Dockerfile -t aleo-topup .
-docker run --env-file topup.env -v aleo-topup:/data -p 127.0.0.1:4022:4022 aleo-topup
+docker run --memory=1g --env-file topup.env -v aleo-topup:/data -p 127.0.0.1:4022:4022 aleo-topup
 ```
 
 Run a single instance, and keep the `/data` volume: it holds payments that haven't been reported yet. `GET /healthz` is for health checks.
+
+**Give it 1 GB of memory.** It uses about 200 MB when idle and 500 MB from the first payment on, when Aleo's cryptography loads. A 512 MB limit only just works, and 256 MB crashes on the first payment. Each payment takes about 0.5 s of CPU, or about 8 s for the first one after a restart. The image is about 510 MB. (Measured in Docker on one core, with payments one at a time.) Buyers do the heavy proving on their own machines.
 
 | Variable | What it is |
 | --- | --- |
