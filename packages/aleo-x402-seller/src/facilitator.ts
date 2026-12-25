@@ -40,7 +40,7 @@ export class ExactAleoFacilitatorScheme implements SchemeNetworkFacilitator {
   private readonly sellerViewKey: ViewKey;
   private readonly programManager: ProgramManager;
   private readonly sponsored = new Map<string, number>();
-  private readonly settled = new Set<string>();
+  private readonly settled = new Set<string>(); // transaction ids settled, or being settled right now
   private baseFee?: bigint;
 
   constructor(private readonly options: Options) {
@@ -113,6 +113,13 @@ export class ExactAleoFacilitatorScheme implements SchemeNetworkFacilitator {
       return { success: false, errorReason: "dry_run", errorMessage: "facilitator is in dry-run mode", transaction: id, network };
     }
 
+    // Claim the transaction before broadcasting, with no await in between: requests carrying the
+    // same one can all pass check() while it's still unconfirmed, and only one may settle it.
+    if (this.settled.has(id)) {
+      return { success: false, errorReason: "invalid_aleo_payment", errorMessage: "transaction was already settled", transaction: "", network };
+    }
+    this.settled.add(id);
+
     const client = this.programManager.networkClient;
     try {
       await client.submitTransaction(tx);
@@ -124,9 +131,9 @@ export class ExactAleoFacilitatorScheme implements SchemeNetworkFacilitator {
     try {
       await client.waitForTransactionConfirmation(id, 2_000, 120_000);
     } catch (error) {
+      this.settled.delete(id); // let the buyer try again
       return { success: false, errorReason: "settlement_failed", errorMessage: (error as Error).message, transaction: id, network };
     }
-    this.settled.add(id);
     return { success: true, transaction: id, network };
   }
 

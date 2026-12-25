@@ -9,6 +9,7 @@
   ],
   "scripts": {
     "typecheck": "tsc",
+    "test": "npm test -w examples/haiku",
     "keygen": "npm run keygen -w examples/haiku --",
     "server": "npm run server -w examples/haiku --",
     "server:dry-run": "npm run server:dry-run -w examples/haiku --",

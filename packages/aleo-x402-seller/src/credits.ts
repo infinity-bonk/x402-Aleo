@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
 // Off-chain prepaid balances. One x402 payment buys a block of credits; after that, calls spend
@@ -7,6 +7,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 export class CreditsStore {
   private readonly balances: Record<string, number>;
   private readonly pending = new Map<string, { account: string; credits: number }>();
+  private readonly credited = new Set<string>(); // transactions that already bought credits
 
   constructor(private readonly file: string) {
     this.balances = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
@@ -32,27 +33,29 @@ export class CreditsStore {
     return true;
   }
 
-  // Holds a top-up for `account` until its payment settles.
-  reserve(paymentKey: string, account: string, credits: number) {
-    this.pending.set(paymentKey, { account, credits });
+  // Holds a top-up for `account` until its payment settles. `requestId` must be unique to the HTTP
+  // request, not derived from the payment: the same payment can arrive on two requests at once, and
+  // one failing mustn't cancel the other's top-up.
+  reserve(requestId: string, account: string, credits: number) {
+    this.pending.set(requestId, { account, credits });
   }
 
-  commit(paymentKey: string) {
-    const topUp = this.pending.get(paymentKey);
+  // Adds a held top-up's credits, once per settled `transaction`.
+  commit(requestId: string, transaction: string) {
+    const topUp = this.pending.get(requestId);
     if (!topUp) return;
-    this.pending.delete(paymentKey);
+    this.pending.delete(requestId);
+    if (this.credited.has(transaction)) return;
+    this.credited.add(transaction);
     this.balances[topUp.account] = this.balance(topUp.account) + topUp.credits;
     this.save();
   }
 
-  cancel(paymentKey: string) {
-    this.pending.delete(paymentKey);
+  cancel(requestId: string) {
+    this.pending.delete(requestId);
   }
 
   private save() {
     writeFileSync(this.file, JSON.stringify(this.balances, null, 2), { mode: 0o600 });
   }
 }
-
-// Identifies a payment both in the route handler (from its header) and in the settle hooks.
-export const paymentKey = (payload: unknown) => createHash("sha256").update(JSON.stringify(payload)).digest("hex");

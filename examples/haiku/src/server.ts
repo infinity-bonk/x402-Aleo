@@ -1,8 +1,9 @@
+import { randomUUID } from "node:crypto";
 import http from "node:http";
 import express from "express";
 import { paymentMiddleware, x402ResourceServer } from "@x402/express";
 import { HTTPFacilitatorClient } from "@x402/core/server";
-import type { PaymentOption } from "@x402/core/http";
+import type { HTTPTransportContext, PaymentOption } from "@x402/core/http";
 import { ExactEvmScheme } from "@x402/evm/exact/server";
 import { ALEO_NETWORK } from "aleo-x402-core";
 import {
@@ -11,7 +12,6 @@ import {
   localFacilitatorClient,
   verifyAgent,
   CreditsStore,
-  paymentKey,
 } from "aleo-x402-seller";
 import { randomHaiku } from "./haiku.js";
 
@@ -39,6 +39,11 @@ const aleoFacilitator = new ExactAleoFacilitatorScheme({
   dryRun: process.env.ALEO_SETTLE === "dry-run",
 });
 
+// Ties a top-up held by the route handler to the settle hooks of the same request. The server sets
+// this header itself on every request, replacing anything the caller sent.
+const REQUEST_ID = "x-haiku-request-id";
+const requestId = (transport: unknown) => (transport as HTTPTransportContext).request.adapter.getHeader(REQUEST_ID)!;
+
 // For Base, x402.org's facilitator verifies the buyer's signed payment and submits it on-chain
 // (paying the gas), so this server never touches a node or holds a private key.
 const resourceServer = new x402ResourceServer([
@@ -49,9 +54,9 @@ if (payTo) resourceServer.register(NETWORK, new ExactEvmScheme());
 resourceServer
   .register(ALEO_NETWORK, new ExactAleoServerScheme())
   // A top-up's credits only count once its payment has settled on-chain.
-  .onAfterSettle(async ({ paymentPayload }) => credits.commit(paymentKey(paymentPayload.payload)))
-  .onSettleFailure(async ({ paymentPayload }) => credits.cancel(paymentKey(paymentPayload.payload)))
-  .onVerifiedPaymentCanceled(async ({ paymentPayload }) => credits.cancel(paymentKey(paymentPayload.payload)));
+  .onAfterSettle(async ({ transportContext, result }) => credits.commit(requestId(transportContext), result.transaction))
+  .onSettleFailure(async ({ transportContext }) => credits.cancel(requestId(transportContext)))
+  .onVerifiedPaymentCanceled(async ({ transportContext }) => credits.cancel(requestId(transportContext)));
 
 // The caller's credits account: an agent identity proven by signature, else a bearer token.
 function caller(req: express.Request): { account?: string; error?: string } {
@@ -83,6 +88,7 @@ app.get("/haiku", express.raw({ type: () => true }), (req, res, next) => {
   const { account, error } = caller(req);
   if (error) return void res.status(401).json({ error });
   res.locals.account = account;
+  req.headers[REQUEST_ID] = randomUUID();
   if (!credits.spend(account)) return next();
   res.json({ haiku: randomHaiku(), credits: { remaining: credits.balance(account!) } });
 });
@@ -108,18 +114,16 @@ app.use(
 // A new token goes in the body, not a header: the middleware discards the body if settlement fails,
 // but headers set here would still reach the client on the failure response.
 app.get("/haiku", (req, res) => {
-  const header = req.get("payment-signature") ?? req.get("x-payment")!;
-  const { payload } = JSON.parse(Buffer.from(header, "base64").toString());
   const known: string | undefined = res.locals.account;
   const signed = req.get("x-agent-signature") !== undefined;
   const account = known && (signed || credits.has(known)) ? known : credits.newToken();
-  credits.reserve(paymentKey(payload), account, CREDITS_PER_TOPUP - 1);
+  credits.reserve(req.get(REQUEST_ID)!, account, CREDITS_PER_TOPUP - 1);
   const remaining = credits.balance(account) + CREDITS_PER_TOPUP - 1;
   res.json({ haiku: randomHaiku(), credits: signed ? { remaining } : { token: account, remaining } });
 });
 
 // An Aleo payment is a whole proven transaction, ~16 KB as an x402 header: over Node's 16 KB default.
-const server = http.createServer({ maxHeaderSize: 64 * 1024 }, app);
+export const server = http.createServer({ maxHeaderSize: 64 * 1024 }, app);
 // Aleo buyers go quiet for up to a minute or two while they authorize and prove, and that work
 // blocks their event loop, so their HTTP client can't drop idle connections in time. Keeping
 // connections open longer stops their next request landing on a socket this server just closed.

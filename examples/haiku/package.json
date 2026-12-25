@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test": "tsx --test test/*.test.ts",
     "keygen": "tsx src/keygen.ts",
     "server": "tsx --env-file=.env src/server.ts",
     "server:dry-run": "ALEO_SETTLE=dry-run tsx --env-file=.env src/server.ts",
