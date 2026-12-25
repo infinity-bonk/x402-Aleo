@@ -9,5 +9,5 @@
     "types": ["node"],
     "customConditions": ["x402-aleo-source"]
   },
-  "include": ["packages/*/src", "packages/*/test", "examples/*/src", "examples/*/test"]
+  "include": ["packages/*/src", "packages/*/test", "examples/*/src", "examples/*/test", "services/*/src", "services/*/test"]
 }

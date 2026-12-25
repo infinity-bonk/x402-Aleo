@@ -1,0 +1,13 @@
+# Only what the images need. Never keys, databases or records.
+*
+!package.json
+!package-lock.json
+!tsconfig.json
+!packages/x402-aleo/package.json
+!packages/x402-aleo/src
+!examples/haiku/package.json
+!services/aleo-topup/package.json
+!services/aleo-topup/src
+**/.env*
+**/*.db*
+**/node_modules

@@ -29,12 +29,16 @@ export class SellerStore {
         created_at INTEGER NOT NULL,
         account TEXT,                         -- who its credits go to, if it buys any
         credits INTEGER,
-        credited INTEGER NOT NULL DEFAULT 0
+        credited INTEGER NOT NULL DEFAULT 0,
+        delivered INTEGER NOT NULL DEFAULT 0  -- reported to an outside ledger, if the seller uses one
       );
       CREATE INDEX IF NOT EXISTS unsettled ON payments (created_at) WHERE settled = 0;
       CREATE TABLE IF NOT EXISTS sponsorships (serial_number TEXT PRIMARY KEY, count INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS signatures (signature TEXT PRIMARY KEY, expires INTEGER NOT NULL);
     `);
+    // Files made before payments could be delivered elsewhere lack this column.
+    const columns = this.db.pragma("table_info(payments)") as { name: string }[];
+    if (!columns.some((c) => c.name === "delivered")) this.db.exec("ALTER TABLE payments ADD COLUMN delivered INTEGER NOT NULL DEFAULT 0");
   }
 
   close() {
@@ -163,6 +167,18 @@ export class SellerStore {
     const now = Date.now();
     this.run("DELETE FROM payments WHERE settled = 0 AND claimed_until <= ? AND created_at < ?", now, now - KEEP_UNCONFIRMED_MS);
     return (this.db.prepare("SELECT id FROM payments WHERE settled = 0 ORDER BY created_at").all() as { id: string }[]).map((p) => p.id);
+  }
+
+  // For sellers that keep balances somewhere else: settled top-ups not yet reported there, oldest
+  // first. Report each until it's acknowledged, then mark it delivered.
+  undeliveredTopUps(): { id: string; account: string; credits: number }[] {
+    return this.db
+      .prepare("SELECT id, account, credits FROM payments WHERE settled = 1 AND delivered = 0 AND account IS NOT NULL ORDER BY created_at")
+      .all() as { id: string; account: string; credits: number }[];
+  }
+
+  markDelivered(id: string) {
+    this.run("UPDATE payments SET delivered = 1 WHERE id = ?", id);
   }
 
   // --- Abuse limits.

@@ -9,3 +9,6 @@ node_modules/
 SPEC.md
 .seller.db*
 dist/
+issues.md
+aleo-topup.db*
+topup.env

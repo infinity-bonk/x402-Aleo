@@ -100,6 +100,10 @@ const response = await pay("https://api.example.com/resource"); // spends a cred
 
 After a top-up, save the buyer's change records as [`examples/haiku/src/aleo-client.ts`](examples/haiku/src/aleo-client.ts) does, so the next payment can spend them.
 
+### Adding it to an app that isn't in TypeScript
+
+[`services/aleo-topup`](services/aleo-topup) is a small service that sells credits for an app in any language, with a ready-made Go integration.
+
 ## Quickstart
 
 [`examples/haiku`](examples/haiku) is an API that sells haikus for prepaid credits, payable privately in USDCx on Aleo mainnet (and optionally in public USDC on Base Sepolia). Running it end to end takes:
