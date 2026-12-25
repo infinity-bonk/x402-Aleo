@@ -1,5 +1,5 @@
 {
-  "name": "x402-aleo",
+  "name": "x402-aleo-repo",
   "private": true,
   "license": "Apache-2.0",
   "type": "module",
@@ -8,6 +8,7 @@
     "examples/*"
   ],
   "scripts": {
+    "build": "npm run build -w packages/x402-aleo",
     "typecheck": "tsc",
     "test": "npm test --workspaces --if-present",
     "keygen": "npm run keygen -w examples/haiku --",

@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import type { Transaction, ViewKey } from "@provablehq/sdk/mainnet.js";
-import { USDCX } from "aleo-x402-core";
+import { USDCX } from "../core/index.js";
 
 // Unspent records found by `npm run aleo:records`, kept current by the scripts that spend them.
 export type StoredRecord = { program: string; name: string; plaintext: string };

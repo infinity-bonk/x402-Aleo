@@ -1,5 +1,5 @@
-import { get, USDCX } from "aleo-x402-core";
-import { loadRecords, recordValue } from "aleo-x402-buyer";
+import { get, USDCX } from "x402-aleo";
+import { loadRecords, recordValue } from "x402-aleo/buyer";
 
 // Public balances live in program mappings anyone can read. Private balances exist only as
 // records, so the buyer's come from .aleo-records.json (refresh it with `npm run aleo:records`).

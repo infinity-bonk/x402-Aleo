@@ -6,7 +6,8 @@
     "strict": true,
     "noEmit": true,
     "skipLibCheck": true,
-    "types": ["node"]
+    "types": ["node"],
+    "customConditions": ["x402-aleo-source"]
   },
   "include": ["packages/*/src", "packages/*/test", "examples/*/src", "examples/*/test"]
 }

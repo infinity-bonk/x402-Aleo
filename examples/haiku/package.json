@@ -3,18 +3,18 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "tsx --test test/*.test.ts",
-    "keygen": "tsx src/keygen.ts",
-    "server": "tsx --env-file=.env src/server.ts",
-    "server:dry-run": "ALEO_SETTLE=dry-run tsx --env-file=.env src/server.ts",
-    "client": "tsx --env-file=.env src/client.ts",
-    "balances": "tsx --env-file=.env src/balances.ts",
-    "aleo:keygen": "tsx src/aleo-keygen.ts",
-    "aleo:records": "tsx --env-file=.env src/aleo-records.ts",
-    "aleo:transfer": "tsx --env-file=.env src/aleo-transfer.ts",
-    "aleo:bench": "tsx --env-file=.env src/aleo-bench.ts",
-    "aleo:client": "tsx --env-file=.env src/aleo-client.ts",
-    "aleo:balances": "tsx --env-file=.env src/aleo-balances.ts"
+    "test": "tsx -C x402-aleo-source --test test/*.test.ts",
+    "keygen": "tsx -C x402-aleo-source src/keygen.ts",
+    "server": "tsx -C x402-aleo-source --env-file=.env src/server.ts",
+    "server:dry-run": "ALEO_SETTLE=dry-run tsx -C x402-aleo-source --env-file=.env src/server.ts",
+    "client": "tsx -C x402-aleo-source --env-file=.env src/client.ts",
+    "balances": "tsx -C x402-aleo-source --env-file=.env src/balances.ts",
+    "aleo:keygen": "tsx -C x402-aleo-source src/aleo-keygen.ts",
+    "aleo:records": "tsx -C x402-aleo-source --env-file=.env src/aleo-records.ts",
+    "aleo:transfer": "tsx -C x402-aleo-source --env-file=.env src/aleo-transfer.ts",
+    "aleo:bench": "tsx -C x402-aleo-source --env-file=.env src/aleo-bench.ts",
+    "aleo:client": "tsx -C x402-aleo-source --env-file=.env src/aleo-client.ts",
+    "aleo:balances": "tsx -C x402-aleo-source --env-file=.env src/aleo-balances.ts"
   },
   "dependencies": {
     "@provablehq/sdk": "^0.12.1",
@@ -22,10 +22,8 @@
     "@x402/evm": "^2.35.0",
     "@x402/express": "^2.35.0",
     "@x402/fetch": "^2.35.0",
-    "aleo-x402-buyer": "0.1.0",
-    "aleo-x402-core": "0.1.0",
-    "aleo-x402-seller": "0.1.0",
     "express": "^5.3.0",
-    "viem": "^2.58.15"
+    "viem": "^2.58.15",
+    "x402-aleo": "0.1.0"
   }
 }

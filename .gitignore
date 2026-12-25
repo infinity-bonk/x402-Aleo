@@ -8,3 +8,4 @@ node_modules/
 .agent-identity-*
 SPEC.md
 .seller.db*
+dist/

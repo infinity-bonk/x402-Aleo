@@ -7,7 +7,7 @@ import type {
   SettleResponse,
   VerifyResponse,
 } from "@x402/core/types";
-import { API_HOST, TRANSFER, transactionStatus, USDCX } from "aleo-x402-core";
+import { API_HOST, TRANSFER, transactionStatus, USDCX } from "../core/index.js";
 import { checkTransfer, type TransitionJSON } from "./payment.js";
 import { SellerStore } from "./store.js";
 

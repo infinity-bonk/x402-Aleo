@@ -1,7 +1,7 @@
 import { wrapFetchWithPayment, x402Client, x402HTTPClient } from "@x402/fetch";
 import { ExactEvmScheme } from "@x402/evm/exact/client";
 import { privateKeyToAccount } from "viem/accounts";
-import { identityFor, withAgentIdentity, withCredits } from "aleo-x402-buyer";
+import { identityFor, withAgentIdentity, withCredits } from "x402-aleo/buyer";
 
 const ENDPOINT = process.env.HAIKU_URL ?? "http://localhost:4021/haiku";
 

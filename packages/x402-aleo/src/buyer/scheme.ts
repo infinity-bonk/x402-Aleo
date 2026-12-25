@@ -1,6 +1,6 @@
 import { Account, Authorization, ProgramManager, Transaction } from "@provablehq/sdk/mainnet.js";
 import type { Network, PaymentPayloadResult, PaymentRequirements, SchemeNetworkClient } from "@x402/core/types";
-import { timed, TRANSFER, USDCX, USDCX_DECIMALS, exclusionProof } from "aleo-x402-core";
+import { timed, TRANSFER, USDCX, USDCX_DECIMALS, exclusionProof } from "../core/index.js";
 import { recordValue, type StoredRecord } from "./records.js";
 
 export class ExactAleoClientScheme implements SchemeNetworkClient {

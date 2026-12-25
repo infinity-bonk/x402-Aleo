@@ -5,8 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, beforeEach, test } from "node:test";
 import { Account, AleoNetworkClient } from "@provablehq/sdk/mainnet.js";
-import { withAgentIdentity } from "aleo-x402-buyer";
-import { ExactAleoFacilitatorScheme, SellerStore } from "aleo-x402-seller";
+import { withAgentIdentity } from "x402-aleo/buyer";
+import { ExactAleoFacilitatorScheme, SellerStore } from "x402-aleo/seller";
 
 // Runs the real server, x402 middleware included. Only the parts that need a proven transaction or
 // the network are faked: a payment's transaction holds nothing but its id, and these tests decide

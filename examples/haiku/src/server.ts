@@ -5,14 +5,14 @@ import { paymentMiddleware, x402ResourceServer } from "@x402/express";
 import { HTTPFacilitatorClient } from "@x402/core/server";
 import type { HTTPTransportContext, PaymentOption } from "@x402/core/http";
 import { ExactEvmScheme } from "@x402/evm/exact/server";
-import { ALEO_NETWORK } from "aleo-x402-core";
+import { ALEO_NETWORK } from "x402-aleo";
 import {
   ExactAleoFacilitatorScheme,
   ExactAleoServerScheme,
   localFacilitatorClient,
   verifyAgent,
   SellerStore,
-} from "aleo-x402-seller";
+} from "x402-aleo/seller";
 import { randomHaiku } from "./haiku.js";
 
 const PORT = Number(process.env.PORT ?? 4021);

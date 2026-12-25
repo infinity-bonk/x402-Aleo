@@ -14,17 +14,19 @@ Private [x402](https://x402.org) payments for agent-to-agent APIs, paid in USDCx
 
 An agent's first call has no credits, so it gets a 402. The agent signs a private USDCx transfer locally, sends only its public transition to the facilitator, which checks it with the seller's view key and signs the network fee, then proves the payment and retries. Once the payment settles on Aleo, the server credits the agent's identity address, and later calls spend those credits in milliseconds without touching the chain. The agent's payment account never leaves the agent.
 
-## Packages
+## The package
 
-| Package | For | Main exports |
+Everything is in one package, [`x402-aleo`](packages/x402-aleo), with an import for each side:
+
+| Import | For | Main exports |
 | --- | --- | --- |
-| [`aleo-x402-buyer`](packages/aleo-x402-buyer) | Agents that pay | `ExactAleoClientScheme` (an x402 client scheme), `identityFor` / `withAgentIdentity` (signed requests), `withCredits` (bearer tokens), record helpers |
-| [`aleo-x402-seller`](packages/aleo-x402-seller) | APIs that get paid | `ExactAleoServerScheme`, `ExactAleoFacilitatorScheme` (verifies payments with the seller's view key and sponsors network fees), `localFacilitatorClient`, `SellerStore` (credits and payment state, in SQLite), `verifyAgent` |
-| [`aleo-x402-core`](packages/aleo-x402-core) | Both | Network and asset identifiers, Aleo API helpers, USDCx freeze-list proofs, the signed-request format |
+| `x402-aleo/buyer` | Agents that pay | `ExactAleoClientScheme` (an x402 client scheme), `identityFor` / `withAgentIdentity` (signed requests), `withCredits` (bearer tokens), record helpers |
+| `x402-aleo/seller` | APIs that get paid | `ExactAleoServerScheme`, `ExactAleoFacilitatorScheme` (verifies payments with the seller's view key and sponsors network fees), `localFacilitatorClient`, `SellerStore` (credits and payment state, in SQLite), `verifyAgent` |
+| `x402-aleo` | Both | Network and asset identifiers, Aleo API helpers, USDCx freeze-list proofs, the signed-request format |
 
-They plug into the official x402 v2 SDK (`@x402/core`, `@x402/express`, `@x402/fetch`) and the Provable Aleo SDK.
+It plugs into the official x402 v2 SDK (`@x402/core`, `@x402/express`, `@x402/fetch`) and the Provable Aleo SDK.
 
-The packages aren't on npm yet. To use them, clone this repository and work inside its npm workspace, as [`examples/haiku`](examples/haiku) does. They export TypeScript sources, so run your code with `tsx`.
+It isn't on npm yet. To use it in another project, run `npm install` and `npm pack -w packages/x402-aleo` here, then `npm install` the `.tgz` file that makes in your project.
 
 ### Seller
 
@@ -34,8 +36,8 @@ An API that charges $0.01 in private USDCx per request:
 import http from "node:http";
 import express from "express";
 import { paymentMiddleware, x402ResourceServer } from "@x402/express";
-import { ALEO_NETWORK } from "aleo-x402-core";
-import { ExactAleoFacilitatorScheme, ExactAleoServerScheme, localFacilitatorClient, SellerStore } from "aleo-x402-seller";
+import { ALEO_NETWORK } from "x402-aleo";
+import { ExactAleoFacilitatorScheme, ExactAleoServerScheme, localFacilitatorClient, SellerStore } from "x402-aleo/seller";
 
 const facilitator = new ExactAleoFacilitatorScheme({
   privateKey: process.env.ALEO_FACILITATOR_PRIVATE_KEY!, // pays each payment's network fee from its public ALEO balance
@@ -80,8 +82,8 @@ To sell prepaid credits instead of charging per request, add `SellerStore` and `
 ```ts
 import { Account, AleoKeyProvider, initThreadPool, LocalFileKeyStore, ProgramManager } from "@provablehq/sdk/mainnet.js";
 import { wrapFetchWithPayment, x402Client } from "@x402/fetch";
-import { API_HOST } from "aleo-x402-core";
-import { ExactAleoClientScheme, identityFor, loadRecords, withAgentIdentity } from "aleo-x402-buyer";
+import { API_HOST } from "x402-aleo";
+import { ExactAleoClientScheme, identityFor, loadRecords, withAgentIdentity } from "x402-aleo/buyer";
 
 await initThreadPool(); // prove on every core
 const payment = new Account({ privateKey: process.env.ALEO_BUYER_PRIVATE_KEY! }); // holds the private USDCx
@@ -162,4 +164,4 @@ Working on Aleo mainnet: private USDCx top-ups with facilitator-paid fees, prepa
 
 ## License
 
-[Apache-2.0](LICENSE). The packages depend on Provable's Aleo SDK (`@provablehq/sdk`), which is licensed separately under GPL-3.0.
+[Apache-2.0](LICENSE). The package depends on Provable's Aleo SDK (`@provablehq/sdk`), which is licensed separately under GPL-3.0.

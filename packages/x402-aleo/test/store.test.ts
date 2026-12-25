@@ -3,7 +3,7 @@ import { mkdtempSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { SellerStore } from "aleo-x402-seller";
+import { SellerStore } from "x402-aleo/seller";
 
 const newFile = () => join(mkdtempSync(join(tmpdir(), "seller-store-")), "seller.db");
 const topUp = (account: string) => ({ account, credits: 9, deliverable: true });

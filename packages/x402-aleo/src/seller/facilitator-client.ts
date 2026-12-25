@@ -1,7 +1,7 @@
 import { x402Facilitator } from "@x402/core/facilitator";
 import type { FacilitatorClient } from "@x402/core/server";
 import type { SupportedResponse } from "@x402/core/types";
-import { ALEO_NETWORK } from "aleo-x402-core";
+import { ALEO_NETWORK } from "../core/index.js";
 import type { ExactAleoFacilitatorScheme } from "./facilitator.js";
 
 // The Aleo facilitator needs the seller's view key, so it runs in the seller's own process. This

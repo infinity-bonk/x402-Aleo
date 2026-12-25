@@ -1,5 +1,5 @@
 import type { AssetAmount, Network, PaymentRequirements, Price, SchemeNetworkServer, SupportedKind } from "@x402/core/types";
-import { USDCX, USDCX_DECIMALS } from "aleo-x402-core";
+import { USDCX, USDCX_DECIMALS } from "../core/index.js";
 
 export class ExactAleoServerScheme implements SchemeNetworkServer {
   readonly scheme = "exact";

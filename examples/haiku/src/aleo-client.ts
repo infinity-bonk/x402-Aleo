@@ -1,7 +1,7 @@
 import { Account, AleoKeyProvider, initThreadPool, LocalFileKeyStore, ProgramManager } from "@provablehq/sdk/mainnet.js";
 import { wrapFetchWithPayment, x402Client, x402HTTPClient } from "@x402/fetch";
-import { ExactAleoClientScheme, loadRecords, ownedRecords, saveRecords, identityFor, withAgentIdentity, withCredits } from "aleo-x402-buyer";
-import { API_HOST } from "aleo-x402-core";
+import { ExactAleoClientScheme, loadRecords, ownedRecords, saveRecords, identityFor, withAgentIdentity, withCredits } from "x402-aleo/buyer";
+import { API_HOST } from "x402-aleo";
 
 const ENDPOINT = process.env.HAIKU_URL ?? "http://localhost:4021/haiku";
 

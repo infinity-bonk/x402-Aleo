@@ -1,5 +1,5 @@
 import { Transition, ViewKey } from "@provablehq/sdk/mainnet.js";
-import { isSpent, TRANSFER, acceptedRoots } from "aleo-x402-core";
+import { isSpent, TRANSFER, acceptedRoots } from "../core/index.js";
 
 // A transition as it appears in transaction JSON: everything here is public on-chain data.
 export type TransitionJSON = {

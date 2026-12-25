@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { Account } from "@provablehq/sdk/mainnet.js";
-import { signedMessage } from "aleo-x402-core";
+import { signedMessage } from "../core/index.js";
 
 // Agents prove which credits balance is theirs by signing each request with an Aleo "identity
 // account": one per service, holding no funds, kept apart from the account that pays.

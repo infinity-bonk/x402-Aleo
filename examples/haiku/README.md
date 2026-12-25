@@ -8,7 +8,7 @@ A hello world for [x402](https://x402.org): `GET /haiku` returns a haiku for one
 > [!WARNING]
 > Experimental and unaudited. The Aleo option moves real funds on mainnet. Use small amounts. See [known limits](#known-limits).
 
-It's built on the packages in [`packages/`](../../packages). Run the `npm run …` commands below from the repository root or from this folder; either way, the example's state (`.env`, wallets, records, credits, proving keys in `.aleo/`) lives in this folder.
+It's built on the [`x402-aleo`](../../packages/x402-aleo) package. Run the `npm run …` commands below from the repository root or from this folder; either way, the example's state (`.env`, wallets, records, credits, proving keys in `.aleo/`) lives in this folder.
 
 ## Prepaid credits
 
@@ -104,8 +104,8 @@ The transfer proof alone is ~37 s. A sponsored `fee_public` adds ~10 s, and a bu
 
 | File | Role |
 | --- | --- |
-| `src/server.ts` | Express app: credits check, `paymentMiddleware` for both networks, top-ups, fee-authorization endpoint (uses `aleo-x402-seller`) |
-| `src/client.ts` / `src/aleo-client.ts` | Paying clients for Base / Aleo (use `aleo-x402-buyer`) |
+| `src/server.ts` | Express app: credits check, `paymentMiddleware` for both networks, top-ups, fee-authorization endpoint (uses `x402-aleo/seller`) |
+| `src/client.ts` / `src/aleo-client.ts` | Paying clients for Base / Aleo (use `x402-aleo/buyer`) |
 | `src/aleo-bench.ts` | Timing breakdown, no broadcast |
 | `src/aleo-transfer.ts` | Plain buyer → seller private transfer (buyer pays its own fee) |
 | `src/aleo-records.ts`, `src/aleo-balances.ts`, `src/*keygen.ts`, `src/balances.ts` | Wallet helpers |

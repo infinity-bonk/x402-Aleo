@@ -1,0 +1,40 @@
+{
+  "name": "x402-aleo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Private x402 payments for agent-to-agent APIs, in USDCx on Aleo",
+  "keywords": ["x402", "aleo", "usdcx", "payments", "agents", "privacy"],
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=20.6"
+  },
+  "exports": {
+    ".": {
+      "x402-aleo-source": "./src/core/index.ts",
+      "types": "./dist/core/index.d.ts",
+      "default": "./dist/core/index.js"
+    },
+    "./buyer": {
+      "x402-aleo-source": "./src/buyer/index.ts",
+      "types": "./dist/buyer/index.d.ts",
+      "default": "./dist/buyer/index.js"
+    },
+    "./seller": {
+      "x402-aleo-source": "./src/seller/index.ts",
+      "types": "./dist/seller/index.d.ts",
+      "default": "./dist/seller/index.js"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.build.json",
+    "prepack": "npm run build",
+    "test": "tsx -C x402-aleo-source --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@provablehq/sdk": "^0.12.1",
+    "@x402/core": "^2.35.0",
+    "better-sqlite3": "^12.11.1"
+  }
+}

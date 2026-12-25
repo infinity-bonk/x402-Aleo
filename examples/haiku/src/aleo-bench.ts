@@ -8,9 +8,9 @@ import {
   RecordPlaintext,
 } from "@provablehq/sdk/mainnet.js";
 import type { PaymentRequirements } from "@x402/core/types";
-import { timed, ALEO_NETWORK, API_HOST, TRANSFER, USDCX, exclusionProof } from "aleo-x402-core";
-import { ExactAleoFacilitatorScheme } from "aleo-x402-seller";
-import { loadRecords, recordValue } from "aleo-x402-buyer";
+import { timed, ALEO_NETWORK, API_HOST, TRANSFER, USDCX, exclusionProof } from "x402-aleo";
+import { ExactAleoFacilitatorScheme } from "x402-aleo/seller";
+import { loadRecords, recordValue } from "x402-aleo/buyer";
 
 // Where a private x402 payment's time goes. Builds and checks real payments but broadcasts nothing.
 const AMOUNT = 1000n; // $0.001, the haiku price

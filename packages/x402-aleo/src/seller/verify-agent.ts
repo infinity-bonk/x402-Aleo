@@ -1,5 +1,5 @@
 import { Address, Signature } from "@provablehq/sdk/mainnet.js";
-import { SIGNATURE_WINDOW_MS, signedMessage } from "aleo-x402-core";
+import { SIGNATURE_WINDOW_MS, signedMessage } from "../core/index.js";
 import type { SellerStore } from "./store.js";
 
 export type AgentRequest = {
