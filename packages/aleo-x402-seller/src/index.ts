@@ -4,5 +4,5 @@ export { ExactAleoServerScheme } from "./scheme.js";
 export { ExactAleoFacilitatorScheme, type FeeRequest } from "./facilitator.js";
 export { localFacilitatorClient } from "./facilitator-client.js";
 export { checkTransfer, type TransferCheck, type TransitionJSON } from "./payment.js";
-export { CreditsStore } from "./credits.js";
+export { SellerStore } from "./store.js";
 export { verifyAgent, type AgentRequest } from "./verify-agent.js";

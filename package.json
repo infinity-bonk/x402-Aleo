@@ -9,7 +9,7 @@
   ],
   "scripts": {
     "typecheck": "tsc",
-    "test": "npm test -w examples/haiku",
+    "test": "npm test --workspaces --if-present",
     "keygen": "npm run keygen -w examples/haiku --",
     "server": "npm run server -w examples/haiku --",
     "server:dry-run": "npm run server:dry-run -w examples/haiku --",
@@ -23,6 +23,7 @@
     "aleo:balances": "npm run aleo:balances -w examples/haiku --"
   },
   "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.5",
     "tsx": "^4.23.15",

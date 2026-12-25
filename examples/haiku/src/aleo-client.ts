@@ -30,6 +30,10 @@ const result = await httpClient.processResponse(response);
 if (result.status !== 200) {
   console.log(`GET -> ${result.status} (${result.paymentStatus})`);
   console.log(JSON.stringify(result.header ?? result.body, null, 2));
+  if (aleo.pending) {
+    console.log("The payment may still confirm. Wait a few minutes and call again before paying again: the server adds its credits if it does.");
+    console.log("Before the next top-up, run `npm run aleo:records` to refresh the buyer's records.");
+  }
   process.exit(1);
 }
 

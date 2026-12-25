@@ -34,7 +34,7 @@ The server refuses (401) a signature that doesn't match, a timestamp more than 6
 
 Clients that can't sign can use a bearer token instead (`CREDITS_AUTH=token`): the top-up response returns `credits: { token }`, later calls send `Authorization: Bearer <token>`.
 
-The clients keep identity keys in `.agent-identity-base.json` / `.agent-identity-aleo.json` (one per service host) and tokens in `.credits-token-base` / `.credits-token-aleo`. The server keeps balances in `.credits.json`. `TOPUP_PRICE` (default `$1`) and `CREDITS_PER_TOPUP` (default `1000`) set the package, and `PORT` (default 4021) the port. For example: `TOPUP_PRICE='$0.002' CREDITS_PER_TOPUP=2 npm run server`.
+The clients keep identity keys in `.agent-identity-base.json` / `.agent-identity-aleo.json` (one per service host) and tokens in `.credits-token-base` / `.credits-token-aleo`. The server keeps balances, and the state of each payment, in a SQLite database, `.seller.db`. `TOPUP_PRICE` (default `$1`) and `CREDITS_PER_TOPUP` (default `1000`) set the package, and `PORT` (default 4021) the port. For example: `TOPUP_PRICE='$0.002' CREDITS_PER_TOPUP=2 npm run server`.
 
 ## Base Sepolia (public)
 
@@ -99,7 +99,8 @@ The transfer proof alone is ~37 s. A sponsored `fee_public` adds ~10 s, and a bu
 - **Fee-sponsorship binding**: the SDK can only compute an execution id from a full authorization, which the buyer can't share. So the facilitator checks the transition but can't confirm the id belongs to it. A buyer could pair a real payment with another id; each USDCx record can only be sponsored twice, which bounds that to ~0.005 ALEO per fresh record.
 - **The fee payer is public**: every payment shows the facilitator's address paying the fee. That reveals how many payments it processed, but not who paid whom or how much.
 - **One payment per record at a time**: a record can't be spent again until its transaction confirms. Parallel payments need several records (`split`).
-- **Facilitator state is in memory**: sponsorship counts and settled ids reset on restart.
+- **One machine**: the server's state is a SQLite file, which several processes on one machine can share but several machines can't.
+- **Late payments**: the server waits 2 minutes for a payment to confirm, then answers 402. It keeps checking for 24 hours and adds the credits if the payment confirms, so call again before paying again. This doesn't cover a bearer-token client's first top-up, because the failed response never told it its token. After a late payment, the buyer's saved records are out of date: run `npm run aleo:records` before the next top-up.
 
 | File | Role |
 | --- | --- |

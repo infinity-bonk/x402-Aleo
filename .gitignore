@@ -7,3 +7,4 @@ node_modules/
 .credits-token-*
 .agent-identity-*
 SPEC.md
+.seller.db*

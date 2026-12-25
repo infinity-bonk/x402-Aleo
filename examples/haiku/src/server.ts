@@ -11,7 +11,7 @@ import {
   ExactAleoServerScheme,
   localFacilitatorClient,
   verifyAgent,
-  CreditsStore,
+  SellerStore,
 } from "aleo-x402-seller";
 import { randomHaiku } from "./haiku.js";
 
@@ -22,7 +22,7 @@ const NETWORK = "eip155:84532"; // Base Sepolia, as a CAIP-2 id
 // Each x402 payment buys a block of credits; one credit is one haiku.
 const TOPUP_PRICE = process.env.TOPUP_PRICE ?? "$1";
 const CREDITS_PER_TOPUP = Number(process.env.CREDITS_PER_TOPUP ?? 1000);
-const credits = new CreditsStore(".credits.json");
+const store = new SellerStore(".seller.db");
 
 const aleoPayTo = process.env.ALEO_SELLER_ADDRESS;
 if (!aleoPayTo) throw new Error("ALEO_SELLER_ADDRESS not set; run `npm run aleo:keygen` first");
@@ -31,11 +31,12 @@ const payTo = process.env.SELLER_ADDRESS;
 
 // No public facilitator supports Aleo, so this server runs its own in-process. It reads private
 // payments with the seller's view key, and pays each payment's fee so buyers need no ALEO.
-const aleoFacilitator = new ExactAleoFacilitatorScheme({
+export const aleoFacilitator = new ExactAleoFacilitatorScheme({
   privateKey: process.env.ALEO_FACILITATOR_PRIVATE_KEY!,
   sellerViewKey: process.env.ALEO_SELLER_VIEW_KEY!,
   feeAuthorizationUrl: `${PUBLIC_URL}/aleo/fee-authorization`,
   minAmount: 1_000n,
+  store,
   dryRun: process.env.ALEO_SETTLE === "dry-run",
 });
 
@@ -53,20 +54,32 @@ const resourceServer = new x402ResourceServer([
 if (payTo) resourceServer.register(NETWORK, new ExactEvmScheme());
 resourceServer
   .register(ALEO_NETWORK, new ExactAleoServerScheme())
+  // Record who an Aleo payment is for before broadcasting it, in case it confirms late. (A Base
+  // payment has no transaction id until it's settled.)
+  .onBeforeSettle(async ({ transportContext, paymentPayload, requirements }) => {
+    if (requirements.network !== ALEO_NETWORK) return;
+    const { id } = JSON.parse(paymentPayload.payload.transaction as string); // verified, so the id is genuine
+    if (store.bindTopUp(requestId(transportContext), id)) return;
+    store.cancelTopUp(requestId(transportContext));
+    return { abort: true, reason: "invalid_aleo_payment", message: "this payment was already used" };
+  })
   // A top-up's credits only count once its payment has settled on-chain.
-  .onAfterSettle(async ({ transportContext, result }) => credits.commit(requestId(transportContext), result.transaction))
-  .onSettleFailure(async ({ transportContext }) => credits.cancel(requestId(transportContext)))
-  .onVerifiedPaymentCanceled(async ({ transportContext }) => credits.cancel(requestId(transportContext)));
+  .onAfterSettle(async ({ transportContext, result }) => store.commitTopUp(requestId(transportContext), result.transaction))
+  .onSettleFailure(async ({ transportContext }) => store.cancelTopUp(requestId(transportContext)))
+  .onVerifiedPaymentCanceled(async ({ transportContext }) => store.cancelTopUp(requestId(transportContext)));
 
 // The caller's credits account: an agent identity proven by signature, else a bearer token.
 function caller(req: express.Request): { account?: string; error?: string } {
-  const signed = verifyAgent({
-    headers: req.headers as Record<string, string | undefined>,
-    host: req.get("host") ?? "",
-    method: req.method,
-    path: req.originalUrl,
-    body: Buffer.isBuffer(req.body) ? req.body : new Uint8Array(),
-  });
+  const signed = verifyAgent(
+    {
+      headers: req.headers as Record<string, string | undefined>,
+      host: req.get("host") ?? "",
+      method: req.method,
+      path: req.originalUrl,
+      body: Buffer.isBuffer(req.body) ? req.body : new Uint8Array(),
+    },
+    store,
+  );
   if (signed) return "error" in signed ? { error: signed.error } : { account: signed.address };
   return { account: req.get("authorization")?.match(/^Bearer (\S+)$/)?.[1] };
 }
@@ -89,8 +102,8 @@ app.get("/haiku", express.raw({ type: () => true }), (req, res, next) => {
   if (error) return void res.status(401).json({ error });
   res.locals.account = account;
   req.headers[REQUEST_ID] = randomUUID();
-  if (!credits.spend(account)) return next();
-  res.json({ haiku: randomHaiku(), credits: { remaining: credits.balance(account!) } });
+  if (!store.spend(account)) return next();
+  res.json({ haiku: randomHaiku(), credits: { remaining: store.balance(account!) } });
 });
 
 app.use(
@@ -116,9 +129,10 @@ app.use(
 app.get("/haiku", (req, res) => {
   const known: string | undefined = res.locals.account;
   const signed = req.get("x-agent-signature") !== undefined;
-  const account = known && (signed || credits.has(known)) ? known : credits.newToken();
-  credits.reserve(req.get(REQUEST_ID)!, account, CREDITS_PER_TOPUP - 1);
-  const remaining = credits.balance(account) + CREDITS_PER_TOPUP - 1;
+  const existing = known && (signed || store.has(known)) ? known : undefined;
+  const account = existing ?? store.newToken();
+  store.holdTopUp(req.get(REQUEST_ID)!, { account, credits: CREDITS_PER_TOPUP - 1, deliverable: existing !== undefined });
+  const remaining = store.balance(account) + CREDITS_PER_TOPUP - 1;
   res.json({ haiku: randomHaiku(), credits: signed ? { remaining } : { token: account, remaining } });
 });
 
@@ -129,6 +143,7 @@ export const server = http.createServer({ maxHeaderSize: 64 * 1024 }, app);
 // connections open longer stops their next request landing on a socket this server just closed.
 server.keepAliveTimeout = 120_000;
 server.headersTimeout = 125_000;
+if (process.env.ALEO_SETTLE !== "dry-run") aleoFacilitator.startReconciling(); // credits payments that confirm late
 server.listen(PORT, () => {
   console.log(`Haiku server on http://localhost:${PORT}/haiku (${TOPUP_PRICE} buys ${CREDITS_PER_TOPUP} credits)`);
   console.log(`  Aleo USDCx        -> ${aleoPayTo} (fees paid by ${aleoFacilitator.address})`);

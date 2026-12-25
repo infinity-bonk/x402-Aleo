@@ -25,6 +25,17 @@ export async function isSpent(serialNumber: string): Promise<boolean> {
   return (await request(`/find/transitionID/${serialNumber}`)).ok;
 }
 
+// How the network decided a transaction, or undefined if it hasn't (or can't be asked right now).
+export async function transactionStatus(id: string): Promise<"accepted" | "rejected" | undefined> {
+  try {
+    const res = await request(`/transaction/confirmed/${id}`);
+    const status = res.ok ? (await res.json())?.status : undefined;
+    return status === "accepted" || status === "rejected" ? status : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export async function timed<T>(label: string, work: () => Promise<T>): Promise<T> {
   const start = performance.now();
   const result = await work();

@@ -3,7 +3,7 @@
 Private [x402](https://x402.org) payments for agent-to-agent APIs, paid in USDCx on Aleo mainnet. On-chain, the payer, the payee and the amount stay encrypted, though USDCx's issuer can read all three through an encrypted compliance record its contract requires. Agents prepay for blocks of calls, so the minute of proving a private payment takes is spent once per top-up rather than once per call, and they prove which balance is theirs by signing requests with a per-service Aleo account that is kept apart from the wallet that pays.
 
 > [!WARNING]
-> Experimental and unaudited. This moves real funds on Aleo mainnet, has a known gap in fee sponsorship (see [known limits](examples/haiku/README.md#known-limits)), and keeps its state in memory and local files. Use small amounts, and don't run it in production as it is.
+> Experimental and unaudited. This moves real funds on Aleo mainnet, has a known gap in fee sponsorship (see [known limits](examples/haiku/README.md#known-limits)), and keeps its state in local files. Use small amounts, and don't run it in production as it is.
 
 ## How it works
 
@@ -19,7 +19,7 @@ An agent's first call has no credits, so it gets a 402. The agent signs a privat
 | Package | For | Main exports |
 | --- | --- | --- |
 | [`aleo-x402-buyer`](packages/aleo-x402-buyer) | Agents that pay | `ExactAleoClientScheme` (an x402 client scheme), `identityFor` / `withAgentIdentity` (signed requests), `withCredits` (bearer tokens), record helpers |
-| [`aleo-x402-seller`](packages/aleo-x402-seller) | APIs that get paid | `ExactAleoServerScheme`, `ExactAleoFacilitatorScheme` (verifies payments with the seller's view key and sponsors network fees), `localFacilitatorClient`, `CreditsStore`, `verifyAgent` |
+| [`aleo-x402-seller`](packages/aleo-x402-seller) | APIs that get paid | `ExactAleoServerScheme`, `ExactAleoFacilitatorScheme` (verifies payments with the seller's view key and sponsors network fees), `localFacilitatorClient`, `SellerStore` (credits and payment state, in SQLite), `verifyAgent` |
 | [`aleo-x402-core`](packages/aleo-x402-core) | Both | Network and asset identifiers, Aleo API helpers, USDCx freeze-list proofs, the signed-request format |
 
 They plug into the official x402 v2 SDK (`@x402/core`, `@x402/express`, `@x402/fetch`) and the Provable Aleo SDK.
@@ -35,13 +35,14 @@ import http from "node:http";
 import express from "express";
 import { paymentMiddleware, x402ResourceServer } from "@x402/express";
 import { ALEO_NETWORK } from "aleo-x402-core";
-import { ExactAleoFacilitatorScheme, ExactAleoServerScheme, localFacilitatorClient } from "aleo-x402-seller";
+import { ExactAleoFacilitatorScheme, ExactAleoServerScheme, localFacilitatorClient, SellerStore } from "aleo-x402-seller";
 
 const facilitator = new ExactAleoFacilitatorScheme({
   privateKey: process.env.ALEO_FACILITATOR_PRIVATE_KEY!, // pays each payment's network fee from its public ALEO balance
   sellerViewKey: process.env.ALEO_SELLER_VIEW_KEY!, // reads incoming private payments
   feeAuthorizationUrl: "https://api.example.com/aleo/fee-authorization",
   minAmount: 1_000n, // smallest payment, in micro-USDCx, worth sponsoring a fee for
+  store: new SellerStore("seller.db"), // remembers payments and sponsored fees across restarts
 });
 const resourceServer = new x402ResourceServer(localFacilitatorClient(facilitator)).register(ALEO_NETWORK, new ExactAleoServerScheme());
 
@@ -72,7 +73,7 @@ server.headersTimeout = 125_000;
 server.listen(4021);
 ```
 
-To sell prepaid credits instead of charging per request, add `CreditsStore` and `verifyAgent` as in [`examples/haiku/src/server.ts`](examples/haiku/src/server.ts).
+To sell prepaid credits instead of charging per request, add `SellerStore` and `verifyAgent` as in [`examples/haiku/src/server.ts`](examples/haiku/src/server.ts).
 
 ### Buyer
 
